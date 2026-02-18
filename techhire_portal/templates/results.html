@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row mb-4">
+  <div class="col-md-12">
+    <div class="alert alert-info d-flex align-items-center" role="alert">
+      <div>
+        <h5 class="alert-heading mb-1">Vacancy Analysis Complete</h5>
+        <p class="mb-0">
+          Category: <span class="badge bg-primary">{{ cluster_label }}</span>
+          <small class="text-muted ms-2">(Cluster ID: {{ cluster_id }})</small>
+        </p>
+        <div class="mt-2">
+          <small><b>Top Terms:</b>
+            {% for term in cluster_terms[:10] %}
+            <span class="badge bg-light text-dark border">{{ term }}</span>
+            {% endfor %}
+          </small>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row">
+
+  <div class="col-lg-12 mb-5">
+    <div class="card shadow-sm mb-4">
+      <div class="card-header bg-light">
+        <h5 class="mb-0">🏆 Candidate Shortlist (Top {{ top_n }})</h5>
+      </div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-hover table-striped mb-0 align-middle">
+            <thead class="table-dark">
+              <tr>
+                <th>ID</th>
+                <th>Final Score</th>
+                <th>Match %</th>
+                <th>Matched Skills</th>
+                <th>Missing Skills</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for c in candidates %}
+              <tr class="{% if c.candidate_id in shortlisted %}table-success{% endif %}">
+                <td class="fw-bold">{{ c.candidate_id }}</td>
+                <td><span class="badge bg-success rounded-pill">{{ "%.1f"|format(c.final_score * 100) }}%</span></td>
+                <td>{{ "%.1f"|format(c.similarity * 100) }}%</td>
+                <td>
+                  {% for s in c.matched_skills[:3] %}<span class="badge bg-secondary me-1">{{ s }}</span>{% endfor %}
+                  {% if c.matched_skills|length > 3 %} <small>+{{ c.matched_skills|length - 3 }}</small>{% endif %}
+                </td>
+                <td class="text-danger small">
+                  {% for s in c.missing_skills[:3] %}{{ s }}, {% endfor %}...
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <h5 class="mb-3">📄 Detailed Evidence & Keywords</h5>
+    <div class="accordion shadow-sm" id="accordionEvidence">
+      {% for c in candidates %}
+      <div class="accordion-item">
+        <h2 class="accordion-header" id="heading{{ c.candidate_id }}">
+          <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+            data-bs-target="#collapse{{ c.candidate_id }}">
+            Candidate <strong>{{ c.candidate_id }}</strong> - Keywords & Snippets
+          </button>
+        </h2>
+        <div id="collapse{{ c.candidate_id }}" class="accordion-collapse collapse" data-bs-parent="#accordionEvidence">
+          <div class="accordion-body bg-light">
+            <p><strong>Top Terms:</strong> {{ ", ".join(c.cv_top_terms) }}</p>
+            <h6>Evidence Snippets:</h6>
+            <ul class="list-group">
+              {% for e in c.evidence_snippets %}
+              <li class="list-group-item">
+                <span class="badge bg-secondary">Page {{ e.page }}</span>
+                <strong>{{ e.term }}</strong>:
+                <span class="text-muted fst-italic">"...{{ e.quote }}..."</span>
+              </li>
+              {% endfor %}
+            </ul>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<hr class="my-5">
+
+<div class="row">
+  <div class="col-md-7">
+    <div class="card shadow-sm h-100">
+      <div class="card-header">
+        <h5 class="mb-0">Candidate Similarity Graph</h5>
+      </div>
+      <div class="card-body text-center">
+        <img src="/static/graph.png" class="img-fluid rounded" alt="Network Graph">
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-5">
+    <div class="card shadow-sm h-100">
+      <div class="card-header">
+        <h5 class="mb-0">Network Metrics</h5>
+      </div>
+      <div class="card-body">
+        <table class="table table-sm text-center">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>PageRank</th>
+              <th>Centrality</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for m in metrics %}
+            <tr>
+              <td>{{ m.candidate_id }}</td>
+              <td>{{ "%.3f"|format(m.pagerank) }}</td>
+              <td>{{ "%.3f"|format(m.degree_centrality) }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+
+        {% if duplicates %}
+        <div class="alert alert-warning mt-3">
+          <strong>⚠️ Potential Duplicates:</strong><br>
+          <small>{{ duplicates }}</small>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card bg-dark text-white mt-5 mb-5 p-4 rounded-3">
+  <div class="row align-items-center">
+    <div class="col-md-8">
+      <h3>💬 Ask Gemini about a Shortlisted Candidate</h3>
+      <p class="mb-0 text-white-50">Use the RAG (Retrieval-Augmented Generation) system to fact-check specific claims.
+      </p>
+    </div>
+    <div class="col-md-4">
+      <form action="/chat" method="post" class="card p-3 text-dark">
+        <label class="form-label fw-bold">Select Candidate</label>
+        <select name="candidate_id" class="form-select mb-2" required>
+          {% for cid in shortlisted %}
+          <option value="{{ cid }}">{{ cid }}</option>
+          {% endfor %}
+        </select>
+        <label class="form-label fw-bold">Question</label>
+        <input name="query" class="form-control mb-3" placeholder="e.g. Does he know Python?" required />
+        <button type="submit" class="btn btn-primary w-100">Ask Question</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

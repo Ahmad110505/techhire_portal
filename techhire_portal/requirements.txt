@@ -1,0 +1,9 @@
+flask
+joblib
+scikit-learn
+numpy
+PyPDF2
+networkx
+matplotlib
+sentence-transformers
+google-generativeai

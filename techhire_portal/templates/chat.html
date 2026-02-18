@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-9">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <h2>💬 Evidence Chat</h2>
+      <a href="/" class="btn btn-outline-secondary">Start Over</a>
+    </div>
+
+    {% if error %}
+    <div class="alert alert-danger">{{ error }}</div>
+    {% endif %}
+
+    {% if answer %}
+    <div class="card mb-3 border-0 bg-light">
+      <div class="card-body">
+        <div class="d-flex align-items-center">
+          <div class="flex-shrink-0">
+            <span class="badge bg-primary rounded-circle p-3">HR</span>
+          </div>
+          <div class="flex-grow-1 ms-3">
+            <h5 class="mb-0">{{ query }}</h5>
+            <small class="text-muted">Asking about candidate <strong>{{ candidate_id }}</strong></small>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card border-primary shadow-sm mb-4">
+      <div class="card-header bg-primary text-white">
+        Gemini's Answer
+      </div>
+      <div class="card-body">
+        <p class="card-text lead">{{ answer.answer }}</p>
+        {% if answer.note %}
+        <p class="text-muted fst-italic border-top pt-2"><small>{{ answer.note }}</small></p>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="accordion" id="evidenceAcc">
+      <div class="accordion-item">
+        <h2 class="accordion-header">
+          <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+            data-bs-target="#collapseEv">
+            🔍 View Raw Evidence (Sent to LLM)
+          </button>
+        </h2>
+        <div id="collapseEv" class="accordion-collapse collapse">
+          <div class="accordion-body bg-light">
+            <pre class="small text-muted mb-0" style="white-space: pre-wrap;">{{ answer.evidence_sent }}</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-5 text-center">
+      <form action="/chat" method="post" class="row g-2 justify-content-center">
+        <input type="hidden" name="candidate_id" value="{{ candidate_id }}">
+        <div class="col-auto">
+          <input name="query" class="form-control" style="width: 300px;" placeholder="Ask another question..." required>
+        </div>
+        <div class="col-auto">
+          <button type="submit" class="btn btn-primary">Ask Again</button>
+        </div>
+      </form>
+    </div>
+
+    {% endif %}
+
+  </div>
+</div>
+{% endblock %}

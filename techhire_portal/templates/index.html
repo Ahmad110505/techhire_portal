@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="card shadow-sm">
+      <div class="card-header bg-white py-3">
+        <h4 class="mb-0 text-primary">Start New Screening</h4>
+      </div>
+      <div class="card-body p-4">
+        <form action="/process" method="post" enctype="multipart/form-data">
+
+          <div class="mb-3">
+            <label class="form-label fw-bold">Vacancy Title</label>
+            <input type="text" name="vacancy_title" class="form-control form-control-lg"
+              placeholder="e.g. Senior Python Developer" required />
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-bold">Vacancy Description</label>
+            <textarea name="vacancy_desc" class="form-control" rows="6"
+              placeholder="Paste the full job description here..." required></textarea>
+          </div>
+
+          <div class="mb-4">
+            <label class="form-label fw-bold">Upload CVs (PDF)</label>
+            <input type="file" name="cvs" class="form-control" multiple accept="application/pdf" required />
+            <div class="form-text">You can select up to 10 files at once.</div>
+          </div>
+
+          <div class="d-grid">
+            <button type="submit" class="btn btn-primary btn-lg">
+              Analyze & Shortlist Candidates 🚀
+            </button>
+          </div>
+
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
