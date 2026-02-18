@@ -267,7 +267,7 @@ def retrieve_chunks(query: str, cid: str, chunks_db, embeds_db, top_k: int = 12)
 
 # al 7l ta3 Gemini 
 def init_gemini():
-    genai.configure(api_key="AIzaSyCLuXaUoGiaBCV-1t_su4ke1E6kBConZJg")
+    genai.configure(api_key="api_key")
     return genai.GenerativeModel("gemini-2.5-flash")
 
 
